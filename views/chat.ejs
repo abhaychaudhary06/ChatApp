@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title><%= roomName %> — ChatApp</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="chat-wrap">
+
+    <div class="chat-header">
+      <a href="/rooms" class="back-btn">‹</a>
+      <div class="c-avatar"><%= roomName.charAt(0).toUpperCase() %></div>
+      <div class="c-info">
+        <div class="c-name"><%= roomName %></div>
+        <div class="c-sub">● Active now</div>
+      </div>
+      <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+
+    <div id="messages">
+      <% if (messages.length === 0) { %>
+        <div class="msg-empty">No messages yet. Say hi 👋</div>
+      <% } %>
+      <% messages.forEach(function(msg) { %>
+        <% if (msg.sender.username === username) { %>
+          <div class="msg-row is-me">
+            <div class="msg-line"><%= msg.text %></div>
+          </div>
+        <% } else { %>
+          <div class="msg-row is-other">
+            <span class="sender-label"><%= msg.sender.username %></span>
+            <div class="msg-line"><%= msg.text %></div>
+          </div>
+        <% } %>
+      <% }); %>
+    </div>
+
+    <form id="messageForm">
+      <input type="text" id="messageInput" placeholder="Message..." autocomplete="off" required />
+      <button type="submit">➤</button>
+    </form>
+
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const username = "<%= username %>";
+    const userId = "<%= userId %>";
+    const roomId = "<%= roomId %>";
+
+    socket.emit('joinRoom', roomId);
+
+    const form = document.getElementById('messageForm');
+    const input = document.getElementById('messageInput');
+    const messagesDiv = document.getElementById('messages');
+
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (input.value.trim() === '') return;
+      socket.emit('chatMessage', {
+        text: input.value,
+        username: username,
+        userId: userId,
+        roomId: roomId
+      });
+      input.value = '';
+    });
+
+    socket.on('chatMessage', (data) => {
+      const empty = document.querySelector('.msg-empty');
+      if (empty) empty.remove();
+
+      const row = document.createElement('div');
+      const isMe = data.username === username;
+      row.className = 'msg-row ' + (isMe ? 'is-me' : 'is-other');
+
+      if (!isMe) {
+        const label = document.createElement('span');
+        label.className = 'sender-label';
+        label.textContent = data.username;
+        row.appendChild(label);
+      }
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-line';
+      bubble.textContent = data.text;
+      row.appendChild(bubble);
+
+      messagesDiv.appendChild(row);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    });
+  </script>
+</body>
+</html>

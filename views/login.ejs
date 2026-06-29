@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login — ChatApp</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-brand">
+      <div class="logo-icon">💬</div>
+      <h1>ChatApp</h1>
+      <p>Connect with your groups</p>
+    </div>
+    <div class="auth-card">
+      <h2>Welcome back</h2>
+      <% if (error) { %>
+        <div class="error-box"><%= error %></div>
+      <% } %>
+      <form action="/login" method="POST">
+        <div class="field">
+          <label>Email</label>
+          <input type="email" name="email" placeholder="you@email.com" required />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn">Log in</button>
+      </form>
+    </div>
+    <div class="auth-switch">
+      Don't have an account? <a href="/register">Sign up</a>
+    </div>
+  </div>
+</body>
+</html>

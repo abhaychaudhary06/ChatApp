@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Groups — ChatApp</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="rooms-wrap">
+
+    <div class="rooms-header">
+      <div class="brand">
+        <div class="logo-icon">💬</div>
+        <span>ChatApp</span>
+      </div>
+      <div class="user-info">
+        <span class="uname">Hi, <span><%= username %></span></span>
+        <a href="/logout" class="logout-btn">Logout</a>
+      </div>
+    </div>
+
+    <div class="create-room-card">
+      <h3>New Group</h3>
+      <form action="/rooms" method="POST" class="create-room-form">
+        <input type="text" name="roomName" placeholder="Group name..." required />
+        <button type="submit" class="btn">+ Create</button>
+      </form>
+    </div>
+
+    <div class="rooms-list-card">
+      <div class="list-header">Your Groups</div>
+      <% if (rooms.length === 0) { %>
+        <div class="msg-empty">No groups yet. Create one above! 👆</div>
+      <% } %>
+      <% rooms.forEach(function(room) { %>
+        <div class="room-item-wrap">
+  <a href="/chat/<%= room._id %>" class="room-item">
+    <div class="r-avatar"><%= room.name.charAt(0).toUpperCase() %></div>
+    <div class="r-info">
+      <div class="r-name"><%= room.name %></div>
+      <div class="r-sub">Tap to open chat</div>
+    </div>
+    <span class="r-arrow">›</span>
+  </a>
+  <form action="/rooms/<%= room._id %>/delete" method="POST" class="delete-form">
+    <button type="submit" class="delete-btn" onclick="return confirm('Delete this room?')">🗑️</button>
+  </form>
+</div>
+      <% }); %>
+    </div>
+
+  </div>
+</body>
+</html>
